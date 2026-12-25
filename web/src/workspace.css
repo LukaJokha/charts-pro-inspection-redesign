@@ -105,7 +105,8 @@ label {min-width:0;font-size:.82rem;gap:6px;font-weight:580}
 .report-head,.row-between,.report-head-badges {flex-wrap:wrap;gap:10px}
 .report-head {padding:20px 0}
 .page :is(section,article,aside,.two-col>*,.review-grid>*,.form-row>*,.building>*) {min-width:0}
-.page :is(.table:not([data-testid=reports-table])) {display:block;max-width:100%;overflow-x:auto}
+/* On a narrow screen a wide table scrolls by itself. Only there: a table shown as a block no longer fills the width. */
+@media (max-width:900px) {.page :is(.table:not([data-testid=reports-table])) {display:block;max-width:100%;overflow-x:auto}}
 .page .table:not([data-testid=reports-table]) :is(td,th) {width:auto}
 .building {grid-template-columns:250px minmax(0,1fr);gap:16px}
 .building>aside {padding:14px}

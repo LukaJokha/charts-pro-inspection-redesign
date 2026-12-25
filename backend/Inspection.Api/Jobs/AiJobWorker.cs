@@ -98,6 +98,9 @@ public sealed partial class AiJobProcessor(
             log.LogError(ex, "AI job {JobId} crashed", jobId);
             db.ChangeTracker.Clear();
             var fresh = await db.AiJobs.SingleAsync(j => j.Id == jobId, ct);
+            // The result is already saved and only the refresh of the visit after it failed: the photo is analysed, not
+            // failed. The visit is refreshed again when its review is opened.
+            if (fresh.Status == AiJobStatus.Succeeded) return;
             fresh.Status = AiJobStatus.Failed;
             fresh.Error = "Internal error: " + ex.Message;
             fresh.FinishedAt = time.GetUtcNow();

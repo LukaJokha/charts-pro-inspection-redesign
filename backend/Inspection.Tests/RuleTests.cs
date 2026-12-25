@@ -180,7 +180,12 @@ public sealed class RuleTests(TestHost host)
         Assert.Equal(HttpStatusCode.Forbidden, (await nino.Http.GetAsync($"/api/v1/projects/{site.Id}/visits/drafts")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await nino.Http.GetAsync($"/api/v1/projects/{site.Id}/visits/{photo.VisitId}/review")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await nino.Http.GetAsync($"/api/v1/projects/{site.Id}/photos/{photo.Id}/original")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await nino.Http.GetAsync($"/api/v1/projects/{site.Id}/photos/{photo.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await nino.Http.GetAsync($"/api/v1/projects/{site.Id}/findings/{f.Id}")).StatusCode);
+
+        // Requests that are not valid are refused, not stored and not a server error.
+        Assert.Equal(HttpStatusCode.BadRequest, (await nino.PostRawAsync($"/api/v1/projects/{site.Id}/members", new { userId = Guid.NewGuid(), role = 7 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await nino.Http.PutAsJsonAsync($"/api/v1/projects/{site.Id}/stages/order", new { })).StatusCode);
 
         // Giorgi (not assigned) gets nothing.
         await SubmitAllAsync(alice, site.Id, photo.VisitId);

@@ -51,7 +51,7 @@ public sealed class DefectRegister(AppDbContext db, AuditLog audit, TimeProvider
                 }
                 // The finding becomes the picture of the first one; the others keep their own description and are only "seen again".
                 if (k == 0) d.LatestFindingId = f.Id;
-                d.LastSeenOn = visit.VisitDate;
+                if (visit.VisitDate > d.LastSeenOn) d.LastSeenOn = visit.VisitDate;
             }
             if (continued.Count > 0) { f.DefectId = continued[0].Id; continue; }
             var defect = new Defect
@@ -63,7 +63,8 @@ public sealed class DefectRegister(AppDbContext db, AuditLog audit, TimeProvider
             f.DefectId = defect.Id;
         }
         // Seen again without a new finding: still the old picture, but it was there on this date.
-        foreach (var d in stillVisible.Where(defectOf.ContainsKey).Select(p => defects.GetValueOrDefault(defectOf[p])).OfType<Defect>()) d.LastSeenOn = visit.VisitDate;
+        foreach (var d in stillVisible.Where(defectOf.ContainsKey).Select(p => defects.GetValueOrDefault(defectOf[p])).OfType<Defect>())
+            if (visit.VisitDate > d.LastSeenOn) d.LastSeenOn = visit.VisitDate; // a visit dated earlier, submitted later, does not move it back
         visit.DefectsAppliedAt = time.GetUtcNow();
     }
 

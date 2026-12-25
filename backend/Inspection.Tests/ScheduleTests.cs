@@ -192,6 +192,14 @@ public sealed class ScheduleTests(TestHost host)
         Assert.Equal((1, (int?)null), (schedule.PublishedRevision!.Value, schedule.DraftRevision));
         Assert.True((await alice.GetAsync<ProjectDetail>(s.Url)).PhotosAllowed);
         await alice.UploadAsync(s.Project, s.Flat2B, "day1-flat2b.jpg");
+
+        // The first change after publishing starts a draft copied from the published schedule. A new package is checked
+        // against that copy: it can come after an existing package, goes to the end, and cannot repeat a name.
+        schedule = await nino.PostAsync<ScheduleDto>($"{s.Url}/schedule/packages", Package("Screed", "plaster", "2027-04", "2027-06", s.Floor2, after: [plaster.Key]), HttpStatusCode.Created);
+        Assert.Equal((1, (int?)2), (schedule.PublishedRevision!.Value, schedule.DraftRevision));
+        Assert.Equal(["Monolith", "Plaster", "Screed"], schedule.Packages.Select(p => p.Name));
+        await nino.PostAsync<ScheduleDto>($"{s.Url}/schedule/discard", null);
+        Assert.Equal(HttpStatusCode.Conflict, (await nino.PostRawAsync($"{s.Url}/schedule/packages", Package("Monolith", "structure", "2025", "2026-06-30"))).StatusCode);
     }
 
     [Fact]

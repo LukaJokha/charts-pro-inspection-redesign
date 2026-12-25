@@ -15,5 +15,6 @@ export default defineConfig({
       "/openapi": { target: api },
     },
   },
-  build: { outDir: "dist", sourcemap: true },
+  // No source maps: dist/ is served publicly by the API, and they would publish the whole source.
+  build: { outDir: "dist", sourcemap: false },
 });

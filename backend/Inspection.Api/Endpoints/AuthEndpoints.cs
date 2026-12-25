@@ -58,7 +58,9 @@ public static class AuthEndpoints
         api.MapGet("/users", async (ProjectAccess access, AppDbContext db, CancellationToken ct) =>
         {
             var me = await db.Users.AsNoTracking().SingleAsync(x => x.Id == access.UserId, ct);
-            if (!me.CanCreateProjects) return Problems.Forbidden("Only a supervisor can list users.");
+            // A supervisor of a project assigns its members, with or without the right to create projects.
+            if (!me.CanCreateProjects && !await db.ProjectMembers.AnyAsync(m => m.UserId == me.Id && m.Role == ProjectRole.Supervisor, ct))
+                return Problems.Forbidden("Only a supervisor can list users.");
             var users = await db.Users.AsNoTracking().OrderBy(u => u.DisplayName)
                 .Select(u => new UserDto(u.Id, u.DisplayName, u.Email ?? "", u.CanCreateProjects)).ToListAsync(ct);
             return TypedResults.Ok(users);

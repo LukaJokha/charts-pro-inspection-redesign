@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { errorMessage } from "../api";
 
 export function ErrorBox({ error }: { error: unknown }) {
@@ -34,6 +34,7 @@ export function ConfirmDialog(props: {
   onCancel: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId(); // a page can hold several dialogs
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -41,8 +42,8 @@ export function ConfirmDialog(props: {
     if (!props.open && d.open) d.close();
   }, [props.open]);
   return (
-    <dialog ref={ref} className="dialog" onCancel={props.onCancel} aria-labelledby="dialog-title">
-      <h2 id="dialog-title">{props.title}</h2>
+    <dialog ref={ref} className="dialog" onCancel={props.onCancel} aria-labelledby={titleId}>
+      <h2 id={titleId}>{props.title}</h2>
       <div className="dialog-body">{props.children}</div>
       <ErrorBox error={props.error} />
       <div className="dialog-actions">

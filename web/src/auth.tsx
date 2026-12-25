@@ -24,7 +24,12 @@ export async function signIn(email: string, password: string) {
 export function useSignOut() {
   const qc = useQueryClient();
   return async () => {
-    await api.POST("/api/v1/auth/logout");
+    // Only leave when the server has ended the session: otherwise the login page would send the user straight back.
+    const { response } = await api.POST("/api/v1/auth/logout").catch(() => ({ response: null }));
+    if (!response || (!response.ok && response.status !== 401)) {
+      window.alert("Could not sign out. Check the connection and try again.");
+      return;
+    }
     qc.clear();
     window.location.assign("/login");
   };
@@ -35,6 +40,6 @@ export function RequireAuth() {
   const location = useLocation();
   if (me.isPending) return <p className="muted pad">Loading…</p>;
   if (me.isError) return <p className="error pad">Could not reach the server.</p>;
-  if (!me.data) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!me.data) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <Outlet />;
 }

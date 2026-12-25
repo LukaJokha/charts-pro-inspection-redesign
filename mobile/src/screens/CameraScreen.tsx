@@ -53,6 +53,8 @@ export function CameraScreen({ route, navigation }: ScreenProps<"Camera">) {
       }
     } catch (e) {
       controller.report(e);
+      // Connected but the card could not be read: without a session the screen has no controls, so start over.
+      if (!session.current) await controller.disconnect();
     } finally {
       setBusy(null);
     }

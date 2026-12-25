@@ -162,7 +162,7 @@ export function ReviewPage() {
               onChange={(e) => setComment(e.target.value)}
               autoFocus
             />
-            <button className="button small button-danger">{f.kind === "Missing" ? "Confirm: it is there" : "Confirm reject"}</button>
+            <button className="button small button-danger" disabled={decide.isPending}>{f.kind === "Missing" ? "Confirm: it is there" : "Confirm reject"}</button>
             <button type="button" className="link-button small" onClick={() => setRejecting(null)}>
               Cancel
             </button>

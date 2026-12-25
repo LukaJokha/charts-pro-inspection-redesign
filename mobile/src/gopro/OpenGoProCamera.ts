@@ -306,7 +306,13 @@ export class OpenGoProCamera implements IGoProCamera {
   }
 
   async reconnectWifi(): Promise<void> {
-    if (!this.bleConnected && this.deviceId) await this.bleConnect(this.deviceId);
+    if (!this.bleConnected && this.deviceId) {
+      // The listeners of the dropped link are replaced, and the keep-alive it stopped starts again.
+      for (const s of this.subs) s.remove();
+      this.subs = [];
+      await this.bleConnect(this.deviceId);
+      this.startKeepAlive();
+    }
     await this.command(apControlPacket(true));
     await this.joinWifi();
     await this.checkHttp();

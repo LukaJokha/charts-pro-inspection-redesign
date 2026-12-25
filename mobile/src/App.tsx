@@ -26,11 +26,15 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const ok = await services.auth.load();
-      await services.controller.init();
-      // Photos waiting from an earlier run upload by themselves once there is a connection.
-      await services.queue.load();
-      void services.queue.start().catch(console.error);
+      // Unreadable saved state must not leave the app on its loading screen for ever.
+      let ok = false;
+      try { ok = await services.auth.load(); } catch (e) { console.error("Could not read the saved sign-in", e); }
+      try { await services.controller.init(); } catch (e) { console.error("Could not read the paired camera", e); }
+      try {
+        // Photos waiting from an earlier run upload by themselves once there is a connection.
+        await services.queue.load();
+        void services.queue.start().catch(console.error);
+      } catch (e) { console.error("Could not read the upload queue", e); }
       if (alive) {
         setSignedIn(ok);
         setReady(true);

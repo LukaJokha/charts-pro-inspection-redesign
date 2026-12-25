@@ -260,4 +260,47 @@ describe("capture and queue recovery", () => {
     expect(p.server.requests).toHaveLength(3);
     q.stop();
   });
+
+  const queued = (id: string, bytes: Uint8Array) => ({
+    id, projectId: "p1", floorId: "f2", floorName: "Floor 2", flatId: "flat-2b", flatName: "2B", localPath: `mem://photos/${id}.jpg`,
+    sha256: sha256(bytes), sizeBytes: bytes.length, goProFileName: `100GOPRO/${id}.JPG`, cameraModel: "HERO13 Black", cameraSerial: "C1", downloadedAt: 0,
+  });
+
+  it("uploads a deferred photo by itself when the retry timer fires while other photos are still uploading", async () => {
+    const p = phone(true);
+    let calls = 0;
+    const slow = { upload: async (item: Parameters<FakeServer["upload"]>[0]) => {
+      if (++calls === 1) return { kind: "retry" as const, message: "busy" };
+      await new Promise(r => setTimeout(r, 40)); // longer than the retry delay of 10 ms
+      return p.server.upload(item);
+    } };
+    const q = new UploadQueue(p.kv, p.files, slow, p.network, { retryDelayMs: 10 });
+    await q.start();
+    for (const id of ["a", "b"]) {
+      const bytes = new Uint8Array([id.charCodeAt(0), 2, 3]);
+      await p.files.write(`mem://photos/${id}.jpg`, bytes);
+      await q.add(queued(id, bytes));
+    }
+    await q.release(["a", "b"]);
+    await new Promise(r => setTimeout(r, 150));
+    await q.whenIdle();
+    q.stop();
+    expect(q.list().map(i => i.status)).toEqual(["uploaded", "uploaded"]);
+  });
+
+  it("never uploads a photo whose file changed on the phone after it was hashed", async () => {
+    const p = phone(true);
+    const q = new UploadQueue(p.kv, p.files, p.server, p.network, { retryDelayMs: 10 });
+    await q.start();
+    const bytes = new Uint8Array([1, 2, 3]);
+    const item = queued("a", bytes);
+    await p.files.write(item.localPath, new Uint8Array([9, 9, 9])); // damaged on disk
+    await q.add(item);
+    await q.release(["a"]);
+    await q.whenIdle();
+    q.stop();
+    expect(q.list()[0]).toMatchObject({ status: "failed", sha256: item.sha256 });
+    expect(p.server.photos.size).toBe(0);
+    expect(p.files.photoFiles).toHaveLength(1); // still on the phone
+  });
 });

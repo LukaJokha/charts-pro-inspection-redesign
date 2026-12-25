@@ -62,7 +62,7 @@ public static class CheckEndpoints
             check.Decision = req.Missing ? FindingDecision.Approved : FindingDecision.Rejected;
             (check.DecidedById, check.DecidedAt, check.Comment, check.Source) = (m.UserId, time.GetUtcNow(), comment, CheckSource.Employee);
             if (await db.Findings.SingleOrDefaultAsync(f => f.Id == check.FindingId, ct) is { } finding)
-                (finding.Decision, finding.DecidedById, finding.DecidedAt, finding.DecisionComment, finding.DecidedInBulk) = (check.Decision, m.UserId, check.DecidedAt, comment, false);
+                (finding.Decision, finding.DecidedById, finding.DecidedAt, finding.DecisionComment, finding.DecidedInBulk) = (check.Decision, m.UserId, check.DecidedAt, req.Missing ? null : comment, false);
             audit.Record(projectId, m.Actor, req.Missing ? "check.missing_confirmed" : "check.present_confirmed", "check", check.Id, before,
                 new { item = CheckKeys.Label(check.System, check.Type, check.Unit), check.Planned, check.Seen, check.Decision }, comment);
             await db.SaveChangesAsync(ct);

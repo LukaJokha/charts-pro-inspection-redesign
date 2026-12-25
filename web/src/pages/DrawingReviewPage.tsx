@@ -112,7 +112,10 @@ export function DrawingReviewPage() {
             confirmLabel="Publish"
             busy={publish.isPending}
             error={publish.error}
-            onCancel={() => setConfirm(false)}
+            onCancel={() => {
+              setConfirm(false);
+              publish.reset();
+            }}
             onConfirm={() => publish.mutate(r.version)}
           >
             <p>

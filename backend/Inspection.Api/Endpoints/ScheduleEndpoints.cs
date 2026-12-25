@@ -69,6 +69,8 @@ public static class ScheduleEndpoints
             if (err is not null) return err;
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             var revision = await schedule.EditableAsync(projectId, m!.UserId, ct);
+            // A draft just copied from the published schedule must be in the database: the checks below read it from there.
+            await db.SaveChangesAsync(ct);
             var package = new WorkPackage { Id = Guid.CreateVersion7(), RevisionId = revision.Id, Key = Guid.CreateVersion7() };
             var problem = await ApplyAsync(db, projectId, revision, package, req, isNew: true, ct);
             if (problem is not null) return problem;

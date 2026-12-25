@@ -52,6 +52,7 @@ public static class PhotoEndpoints
         {
             var (_, err) = await access.RequireAsync(projectId, ct: ct);
             if (err is not null) return err;
+            if (!await VisiblePhotoAsync(db, projectId, photoId, access, ct)) return Problems.NotFound("Photo not found.");
             var dto = await LoadDtoAsync(db, projectId, photoId, false, ct);
             return dto is null ? Problems.NotFound("Photo not found.") : TypedResults.Ok(dto);
         }).Produces<PhotoDto>();
@@ -179,9 +180,11 @@ public static class PhotoEndpoints
         var now = time.GetUtcNow();
         DateTimeOffset capturedAt;
         CaptureTimeSource source;
-        if (inspected.Exif.DateTimeOriginal is { } local)
+        // A camera clock that is wrong by more than a day ahead would date the visit in the future, where it would stay
+        // "the latest visit" of the flat for good: such a time is not used. Neither is one that is not a real moment.
+        if (inspected.Exif.DateTimeOriginal is { } local && ExifMoment(local, inspected.Exif.Offset ?? tz.GetUtcOffset(local)) is { } taken && taken <= now.AddDays(1))
         {
-            capturedAt = new DateTimeOffset(local, inspected.Exif.Offset ?? tz.GetUtcOffset(local)).ToUniversalTime();
+            capturedAt = taken;
             source = CaptureTimeSource.Exif;
         }
         else
@@ -352,6 +355,12 @@ public static class PhotoEndpoints
         return TypedResults.File(stored.Bytes, stored.ContentType,
             fileDownloadName: name is null ? null : Path.GetFileName(name),
             entityTag: new Microsoft.Net.Http.Headers.EntityTagHeaderValue($"\"{stored.Sha256}\""));
+    }
+
+    private static DateTimeOffset? ExifMoment(DateTime local, TimeSpan offset)
+    {
+        try { return new DateTimeOffset(local, offset).ToUniversalTime(); }
+        catch (ArgumentException) { return null; } // an offset beyond 14 hours, or a date at the edge of the calendar
     }
 
     /// <summary>The photo belongs to this project, and a supervisor only sees photos of submitted reports

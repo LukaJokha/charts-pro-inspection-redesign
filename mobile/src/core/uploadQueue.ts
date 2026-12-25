@@ -264,8 +264,10 @@ export class UploadQueue {
       } else if (outcome.kind === "hash-mismatch") {
         const attempts = next.attempts + 1;
         const actual = await this.files.sha256(next.localPath).catch(() => null);
-        if (actual && attempts < (this.options.maxHashRetries ?? 3)) {
-          this.update(next.id, { status: "waiting", sha256: actual, error: outcome.message });
+        // The hash was taken when the photo arrived from the camera. If the file no longer matches it, the file on the
+        // phone changed: sending it under a new hash would make the server accept a damaged photo.
+        if (actual === next.sha256 && attempts < (this.options.maxHashRetries ?? 3)) {
+          this.update(next.id, { status: "waiting", error: outcome.message });
         } else {
           this.update(next.id, { status: "failed", error: `${outcome.message} The file on the phone may be damaged.` });
         }
@@ -286,7 +288,10 @@ export class UploadQueue {
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = null;
-      void this.kick();
+      // A run that is still uploading other photos skips the ones it deferred: start again once it has ended.
+      const running = this.running;
+      if (running) void running.then(() => this.kick());
+      else void this.kick();
     }, this.options.retryDelayMs ?? 15_000);
   }
 }

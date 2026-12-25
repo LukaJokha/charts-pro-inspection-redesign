@@ -178,7 +178,8 @@ export class CaptureSession {
   /** Deletes a downloaded photo from the phone before upload. It stays on the GoPro's card and is not downloaded again. */
   async removePhoto(itemId: string) {
     const removed = await this.queue.remove(itemId);
-    if (removed) this.itemIds.splice(this.itemIds.indexOf(itemId), 1);
+    const index = this.itemIds.indexOf(itemId);
+    if (removed && index >= 0) this.itemIds.splice(index, 1);
     return removed;
   }
 

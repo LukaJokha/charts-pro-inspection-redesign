@@ -187,7 +187,11 @@ export function SchedulePage() {
           confirmLabel={confirm === "publish" ? "Publish" : "Discard"}
           busy={publish.isPending || discard.isPending}
           onConfirm={() => (confirm === "publish" ? publish.mutate() : discard.mutate())}
-          onCancel={() => setConfirm(null)}
+          onCancel={() => {
+            setConfirm(null);
+            publish.reset();
+            discard.reset();
+          }}
         >
           {confirm === "publish"
             ? "Open drafts are judged against it at once. Submitted reports keep the schedule they were judged against. Employees can take photos once a schedule is published."

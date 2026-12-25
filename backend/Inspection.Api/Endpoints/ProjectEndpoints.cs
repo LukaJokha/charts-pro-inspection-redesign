@@ -238,7 +238,7 @@ public static class ProjectEndpoints
             if (err is not null) return err;
             if (await StagesLockedAsync(db, projectId, ct)) return StagesLockedProblem;
             var stages = await db.Stages.Where(s => s.ProjectId == projectId).ToListAsync(ct);
-            if (req.Ids.Count != stages.Count || !stages.Select(s => s.Id).ToHashSet().SetEquals(req.Ids))
+            if (req.Ids is null || req.Ids.Count != stages.Count || !stages.Select(s => s.Id).ToHashSet().SetEquals(req.Ids))
                 return Problems.BadRequest("Send every stage id of the project exactly once, in the new order.");
             var before = stages.OrderBy(s => s.SortOrder).Select(s => s.Name).ToList();
             for (var i = 0; i < req.Ids.Count; i++) stages.Single(s => s.Id == req.Ids[i]).SortOrder = i + 1;
@@ -260,6 +260,7 @@ public static class ProjectEndpoints
         {
             var (m, err) = await access.RequireAsync(projectId, ProjectRole.Supervisor, SupervisorOnly, ct);
             if (err is not null) return err;
+            if (req.Role is { } asked && !Enum.IsDefined(asked)) return Problems.BadRequest("The role must be Employee or Supervisor.");
             var user = await db.Users.SingleOrDefaultAsync(u => u.Id == req.UserId, ct);
             if (user is null) return Problems.NotFound("User not found.");
             if (await db.ProjectMembers.AnyAsync(x => x.ProjectId == projectId && x.UserId == req.UserId, ct))
