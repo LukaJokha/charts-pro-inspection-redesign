@@ -1,0 +1,32 @@
+# MOB-01: Bluetooth permission refused — the app explains why it is needed and offers the phone's settings.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: MOB-01-perm
+---
+- runScript: scripts/setup-project.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- tapOn:
+    id: "flat-Floor 2-2B"
+- tapOn:
+    id: "scan"
+- tapOn:
+    text: "Don.t allow"
+    optional: true
+- tapOn:
+    text: "Don.t allow"
+    optional: true
+- assertVisible: "Bluetooth permission needed"
+- assertVisible:
+    id: "open-settings"

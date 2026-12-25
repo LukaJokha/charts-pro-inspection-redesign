@@ -1,0 +1,19 @@
+appId: ai.chartspro.inspection
+---
+- tapOn:
+    id: "server-url"
+- eraseText: 80
+- inputText: ${API_URL}
+- tapOn:
+    id: "email"
+- inputText: "alice@demo.test"
+- hideKeyboard
+- tapOn:
+    id: "password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "sign-in"
+- extendedWaitUntil:
+    visible: "Projects"
+    timeout: 15000

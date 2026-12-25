@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Inspection.Api/Inspection.Api.csproj" />
+    <Project Path="backend/Inspection.Drawings/Inspection.Drawings.csproj" />
+    <Project Path="backend/Inspection.Tests/Inspection.Tests.csproj" />
+    <Project Path="backend/FixtureGen/FixtureGen.csproj" />
+  </Folder>
+</Solution>

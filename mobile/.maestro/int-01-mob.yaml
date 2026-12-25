@@ -1,0 +1,76 @@
+# INT-01-MOB: steps 3 to 5 of INT-01 on an Android emulator with the fake GoPro.
+# Day 1: Alice chooses Floor 2 / Flat 2B, takes day1-flat2b.jpg with the (fake) GoPro, the app uploads it,
+# she reviews the AI draft (2 findings, 37.5 %, first inspection), approves the crack, uses Approve all, and submits.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: INT-01-MOB
+---
+- runScript: scripts/setup-project.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- tapOn:
+    id: "flat-Floor 2-2B"
+- runFlow: subflows/connect-fake-gopro.yaml
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0003.JPG"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "done"
+- tapOn:
+    id: "done"
+- extendedWaitUntil:
+    visible: "Uploaded"
+    timeout: 60000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "draft-Floor 2-2B"
+    timeout: 20000
+- tapOn:
+    id: "draft-Floor 2-2B"
+- extendedWaitUntil:
+    visible: "Analyzed"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "approve-Wall crack"
+- tapOn:
+    id: "approve-Wall crack"
+- tapOn:
+    id: "approve-all"
+- assertVisible: "1 finding\\(s\\) still waiting in Issues will be approved.*"
+- tapOn: "Approve 1"
+- scrollUntilVisible:
+    element:
+      id: "progress-percent"
+- assertVisible:
+    id: "progress-percent"
+    text: "37.5%"
+- scrollUntilVisible:
+    element: "First inspection of this flat"
+- scrollUntilVisible:
+    element:
+      id: "submit"
+- tapOn:
+    id: "submit"
+- tapOn: "Submit \\(final\\)"
+- extendedWaitUntil:
+    visible: "Submitted \\(final\\)"
+    timeout: 15000
+- assertVisible: "Issues 2 · Deadlines 0 · Uncertain 0"
+- runScript: scripts/check-submitted.js

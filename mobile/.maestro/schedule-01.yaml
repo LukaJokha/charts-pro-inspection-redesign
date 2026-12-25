@@ -1,0 +1,42 @@
+# SCHED-01: no photos before the schedule. The project has a published drawing but no schedule: the app says
+# "Schedule not ready yet" and offers no floors. Once the supervisor publishes the schedule, a pull-down shows the building.
+# Needs the same build as MOB-01 (EXPO_PUBLIC_FAKE_GOPRO=1) and the API reachable at API_URL.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: SCHED-01
+  SKIP_SCHEDULE: "1"
+---
+- runScript: scripts/setup-drawing.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- extendedWaitUntil:
+    visible:
+      id: "schedule-not-ready"
+    timeout: 15000
+- assertVisible: "Schedule not ready yet.*"
+- assertNotVisible:
+    id: "building"
+- runScript:
+    file: scripts/publish-schedule.js
+    env:
+      PROJECT_ID: ${output.projectId}
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+- extendedWaitUntil:
+    visible:
+      id: "building"
+    timeout: 15000
+- assertNotVisible:
+    id: "schedule-not-ready"

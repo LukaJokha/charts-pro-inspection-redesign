@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- DWG/DXF reader, MIT. -->
+    <PackageReference Include="ACadSharp" Version="3.8.67" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Inspection.Tests" />
+  </ItemGroup>
+</Project>

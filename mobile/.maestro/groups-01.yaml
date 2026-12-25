@@ -1,0 +1,103 @@
+# GROUPS-01: Issues, Deadlines and Uncertain on the tablet. One visit of flat 2B with a certain crack and a missing AC unit,
+# late blocks in a room with two photos, late blocks in a room with one photo, and something that may be debris.
+# "Approve all" works per group, Uncertain is decided one by one, and the submitted report shows the same groups.
+# Needs the same build and API as MOB-01; the photos are sent by a script, as the app uploads them.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: GROUPS-01
+  SKIP_SCHEDULE: "1"
+---
+- runScript: scripts/setup-drawing.js
+- runScript:
+    file: scripts/publish-schedule.js
+    env:
+      PROJECT_ID: ${output.projectId}
+- runScript: scripts/upload-groups-visit.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- scrollUntilVisible:
+    element:
+      id: "draft-Floor 2-2B"
+- extendedWaitUntil:
+    visible: ".*2 issues · 1 deadline · 2 uncertain to review"
+    timeout: 60000
+- tapOn:
+    id: "draft-Floor 2-2B"
+- extendedWaitUntil:
+    visible: "Issues 2 · Deadlines 1 · Uncertain 2"
+    timeout: 20000
+# Issues: by room and photo. "Approve all" leaves the other groups alone.
+- scrollUntilVisible:
+    element:
+      id: "tab-Issue"
+    centerElement: true
+- assertVisible: "Issues \\(2\\)"
+- assertVisible: "Deadlines \\(1\\)"
+- assertVisible: "Uncertain \\(2\\)"
+- assertVisible: "100GOPRO/GOPR0001.JPG, .*"
+- takeScreenshot: groups-issues
+- tapOn:
+    id: "approve-all"
+- assertVisible: "2 finding\\(s\\) still waiting in Issues will be approved. The other groups do not change.\\n1 of them say.*"
+- tapOn: "Approve 2"
+- extendedWaitUntil:
+    visible: "Approved \\(Approve all\\)"
+    timeout: 10000
+- tapOn:
+    id: "tab-Deadline"
+- extendedWaitUntil:
+    visible: "31 days late · due 31 Mar 2027"
+    timeout: 10000
+- takeScreenshot: groups-deadlines
+- tapOn:
+    id: "approve-all"
+- tapOn: "Approve 1"
+# Uncertain: the reason and the kind, no "Approve all".
+- tapOn:
+    id: "tab-Uncertain"
+- extendedWaitUntil:
+    visible: "Why uncertain: only 1 photo of this room"
+    timeout: 10000
+- assertVisible: "Overdue"
+- assertNotVisible:
+    id: "approve-all"
+- takeScreenshot: groups-uncertain
+- scrollUntilVisible:
+    element:
+      id: "approve-Late: Blocks"
+- tapOn:
+    id: "approve-Late: Blocks"
+- scrollUntilVisible:
+    element:
+      id: "reject-Debris pile"
+- assertVisible: "Why uncertain: the AI is not sure"
+- tapOn:
+    id: "reject-Debris pile"
+- scrollUntilVisible:
+    element:
+      id: "confirm-reject"
+- tapOn:
+    id: "confirm-reject"
+- scrollUntilVisible:
+    element:
+      id: "submit"
+    timeout: 40000
+- tapOn:
+    id: "submit"
+- tapOn: "Submit \\(final\\)"
+- extendedWaitUntil:
+    visible: "Submitted \\(final\\)"
+    timeout: 15000
+- assertVisible: "Issues 2 · Deadlines 1 · Uncertain 2"
+- runScript: scripts/check-groups.js

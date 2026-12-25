@@ -1,0 +1,73 @@
+# MOB-01 GoPro capture with the fake GoPro, on an Android emulator.
+# Needs: a release-variant development build with EXPO_PUBLIC_FAKE_GOPRO=1 (the JS bundle must be
+# embedded, because airplane mode also cuts the Metro dev server), and the API reachable at API_URL.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: MOB-01
+---
+- runScript: scripts/setup-project.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- tapOn:
+    id: "flat-Floor 2-2B"
+- assertVisible: "Floor 2 / 2B / Whole flat"
+- runFlow: subflows/connect-fake-gopro.yaml
+
+# Two photos with the app's button, one with the camera's own button.
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0003.JPG"
+    timeout: 15000
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0004.JPG"
+    timeout: 15000
+- tapOn:
+    id: "fake-camera-button"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0005.JPG"
+    timeout: 15000
+# The two older files already on the card are not downloaded.
+- assertNotVisible:
+    id: "thumb-100GOPRO/GOPR0001.JPG"
+- assertNotVisible:
+    id: "thumb-100GOPRO/GOPR0002.JPG"
+- assertVisible: "Photos on this phone (3)"
+
+# Cut the network before "Done": the three photos wait.
+- setAirplaneMode: enabled
+- scrollUntilVisible:
+    element:
+      id: "done"
+- tapOn:
+    id: "done"
+- assertVisible: "Waiting to upload"
+- stopApp
+# Restart the app with the network still off, then restore it.
+- launchApp
+- tapOn:
+    id: "upload-banner"
+- assertVisible: "Waiting to upload"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Waiting to upload"
+    timeout: 60000
+- assertVisible: "Uploaded"
+- assertNotVisible: "Failed (retry)"
+- runScript: scripts/check-uploads.js

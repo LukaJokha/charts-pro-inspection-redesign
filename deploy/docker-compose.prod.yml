@@ -1,0 +1,61 @@
+# The public server. Only Caddy (https) is reachable; the API and Postgres have no public ports.
+# Secrets come from deploy/.env on the server (never committed). See deploy/README.md.
+name: chartspro
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inspection
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: inspection
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inspection -d inspection"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: chartspro-inspection
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Caddy terminates https; without this the sign-in cookie would not be marked Secure.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__Default: Host=db;Port=5432;Database=inspection;Username=inspection;Password=${DB_PASSWORD:?};Gss Encryption Mode=Disable
+      Ai__Provider: Anthropic
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      Seed__DemoPassword: ${SEED_PASSWORD:?}
+      # The company's rule cards: confidential, copied to the server by hand, never in the repository.
+      Ai__RuleCardsPath: /cards
+      # "Should be here" marks on the photos where planned items are missing: one more paid AI call per such photo (at most 8 photos per visit).
+      Ai__Placement: ${AI_PLACEMENT:-true}
+    volumes:
+      - ./cards:/cards:ro
+      # Sign-ins survive an update of the app.
+      - keys:/root/.aspnet/DataProtection-Keys
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${SITE_HOST:?} --to api:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  keys:
+  caddy:

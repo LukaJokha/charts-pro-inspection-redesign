@@ -1,0 +1,46 @@
+# Postgres 16, and the ASP.NET Core API which also serves the built web client.
+#   docker compose up --build      -> http://localhost:8080
+# Only the database (for running the API and Vite on the host):
+#   docker compose up -d db        -> localhost:5433
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inspection
+      POSTGRES_PASSWORD: inspection
+      POSTGRES_DB: inspection
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inspection -d inspection"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=inspection;Username=inspection;Password=inspection;Gss Encryption Mode=Disable
+      # Demo (default) needs no key. Set AI_PROVIDER=Anthropic and ANTHROPIC_API_KEY to use Claude.
+      Ai__Provider: ${AI_PROVIDER:-Demo}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Saves the plan pictures sent to Claude for "where it should be" marks; for checking only.
+      Ai__PlacementDebugDir: ${AI_PLACEMENT_DEBUG_DIR:-}
+      Seed__DemoPassword: ${SEED_PASSWORD:-Inspect-2026!}
+      # The company's rule cards (confidential, git-ignored): fill the folder with deploy/sync-cards.sh. Empty = general instructions only.
+      Ai__RuleCardsPath: /cards
+    volumes:
+      - ./deploy/cards:/cards:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

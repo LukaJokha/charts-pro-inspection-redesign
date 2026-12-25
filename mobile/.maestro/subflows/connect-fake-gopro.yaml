@@ -1,0 +1,13 @@
+appId: ai.chartspro.inspection
+---
+# Pair (UC-14) and connect the fake GoPro.
+- tapOn:
+    id: "scan"
+- tapOn:
+    text: "Pair GoPro 1234 \\(fake\\)"
+- tapOn:
+    id: "connect"
+- extendedWaitUntil:
+    visible:
+      id: "shutter"
+    timeout: 20000

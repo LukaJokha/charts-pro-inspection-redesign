@@ -1,0 +1,133 @@
+# PLAN-01: choose the place on the plan. Building view → Floor 2 → flat 2B → Bedroom, take a photo, change to the
+# Bathroom without disconnecting the camera, take another, upload, and check the rooms on the server.
+# Needs the same build as MOB-01 (EXPO_PUBLIC_FAKE_GOPRO=1) and the API reachable at API_URL.
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080 # needs: adb reverse tcp:5080 tcp:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: PLAN-01
+---
+- runScript: scripts/setup-drawing.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+# The building view, not a list of flats.
+- assertVisible:
+    id: "building"
+- assertNotVisible:
+    id: "flat-Floor 2-2B"
+- tapOn:
+    id: "floor-Floor 2"
+- extendedWaitUntil:
+    visible:
+      id: "flat-Floor 2-2B"
+    timeout: 15000
+# Pipes can be switched on.
+- tapOn:
+    id: "system-heating"
+# A tap on the plan itself, well away from the name, picks the flat too (2A is the left part of the plan).
+- tapOn:
+    id: "floor-plan"
+    point: "15%,50%"
+- assertVisible: "Floor 2 / Flat 2A"
+- tapOn:
+    id: "flat-Floor 2-2B"
+- assertVisible: "Floor 2 / Flat 2B"
+- takeScreenshot: plan-floor
+- tapOn:
+    id: "confirm-flat"
+- extendedWaitUntil:
+    visible:
+      id: "room-Bedroom"
+    timeout: 15000
+- takeScreenshot: plan-rooms
+- tapOn:
+    id: "room-Bedroom"
+- assertVisible: "Floor 2 / 2B / Bedroom"
+- runFlow: subflows/connect-fake-gopro.yaml
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0003.JPG"
+    timeout: 15000
+- tapOn:
+    id: "change-room"
+- tapOn:
+    id: "room-Bathroom"
+- extendedWaitUntil:
+    visible: "Floor 2 / 2B / Bathroom"
+    timeout: 10000
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0004.JPG"
+    timeout: 15000
+- takeScreenshot: plan-camera
+- scrollUntilVisible:
+    element:
+      id: "done"
+- tapOn:
+    id: "done"
+- extendedWaitUntil:
+    notVisible: "Waiting to upload|Uploading"
+    timeout: 60000
+- assertVisible: "Floor 2 / 2B / Bathroom"
+- runScript: scripts/check-rooms.js
+# The comparison with the drawing: one of the two AC units is missing. With one photo of the Bedroom that is Uncertain.
+# The employee looks around and says that it is there.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "whole-flat"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "flat-Floor 2-2B"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "draft-Floor 2-2B"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "draft-Floor 2-2B"
+- tapOn:
+    id: "draft-Floor 2-2B"
+- extendedWaitUntil:
+    visible: "Analyzed"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "tab-Uncertain"
+- tapOn:
+    id: "tab-Uncertain"
+- scrollUntilVisible:
+    element:
+      id: "reject-Missing: AC unit"
+- assertVisible: "Why uncertain: only 1 photo of this room"
+- takeScreenshot: plan-check
+- tapOn:
+    id: "reject-Missing: AC unit"
+- scrollUntilVisible:
+    element:
+      id: "confirm-reject"
+- tapOn:
+    id: "confirm-reject"
+- extendedWaitUntil:
+    visible: "Rejected: it is there"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "there, says the employee"
+    timeout: 40000

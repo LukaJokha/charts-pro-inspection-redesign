@@ -1,0 +1,321 @@
+{
+  "note": "DEMO AI results. Matched to photos by the SHA-256 of the file named in 'file' (hashed at start-up). Edit the ellipses if you replace a photo. Stage statuses: done, in_progress, not_started, not_visible.",
+  "photos": [
+    {
+      "file": "day1-flat2b.jpg",
+      "takenAt": "2026-12-14T10:00:00",
+      "findings": [
+        {
+          "title": "Wall crack",
+          "description": "A diagonal crack runs through the plaster on the left wall, about a metre above the floor.",
+          "ellipse": { "cx": 0.3, "cy": 0.42, "rx": 0.08, "ry": 0.14 },
+          "uncertain": false
+        },
+        {
+          "title": "Debris pile",
+          "description": "A pile of broken plaster and offcuts lies on the floor near the right wall.",
+          "ellipse": { "cx": 0.68, "cy": 0.82, "rx": 0.14, "ry": 0.09 },
+          "uncertain": false
+        }
+      ],
+      "elements": [
+        { "type": "AcUnit", "system": "cooling", "count": 1, "installed": "installed", "what": "white AC unit on the left wall", "ellipse": { "cx": 0.2, "cy": 0.2, "rx": 0.08, "ry": 0.05 } },
+        { "type": "Pipe", "system": "heating", "count": 1, "installed": "installed", "what": "heating pipe along the wall", "ellipse": { "cx": 0.5, "cy": 0.9, "rx": 0.3, "ry": 0.04 } },
+        { "type": "Radiator", "system": "heating", "count": 1, "installed": "installed", "what": "radiator under the window", "ellipse": { "cx": 0.6, "cy": 0.6, "rx": 0.08, "ry": 0.08 } },
+        { "type": "Chandelier", "system": "unknown", "count": 1, "installed": "installed", "what": "a type the drawing does not know", "ellipse": { "cx": 0.5, "cy": 0.1, "rx": 0.05, "ry": 0.05 } }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Concrete frame and slab are complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "Walls are built and plastered." },
+        { "stage": "Electrical", "status": "in_progress", "reason": "Wall boxes are fitted; no cover plates yet." },
+        { "stage": "Plumbing", "status": "in_progress", "reason": "Pipe stubs visible; no fittings connected." },
+        { "stage": "Windows", "status": "not_started", "reason": "The window opening is empty." },
+        { "stage": "Flooring", "status": "not_started", "reason": "Bare screed floor." },
+        { "stage": "Painting", "status": "not_started", "reason": "Plaster is unpainted." },
+        { "stage": "Fixtures", "status": "not_started", "reason": "No fixtures installed." }
+      ]
+    },
+    {
+      "file": "day2-flat2b.jpg",
+      "takenAt": "2026-12-15T10:00:00",
+      "findings": [
+        {
+          "title": "Wall crack",
+          "description": "The diagonal crack in the plaster on the left wall is longer and wider than before.",
+          "ellipse": { "cx": 0.3, "cy": 0.42, "rx": 0.1, "ry": 0.18 },
+          "uncertain": false
+        },
+        {
+          "title": "Exposed cable",
+          "description": "A loose electrical cable hangs out of an open wall box on the right wall.",
+          "ellipse": { "cx": 0.78, "cy": 0.3, "rx": 0.07, "ry": 0.1 },
+          "uncertain": false
+        }
+      ],
+      "elements": [
+        { "type": "AcUnit", "system": "cooling", "count": 2, "installed": "installed", "what": "two white AC units", "ellipse": { "cx": 0.3, "cy": 0.2, "rx": 0.2, "ry": 0.06 } },
+        { "type": "Pipe", "system": "unknown", "count": 1, "installed": "installed", "what": "pipe along the wall", "ellipse": { "cx": 0.5, "cy": 0.9, "rx": 0.3, "ry": 0.04 } }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Concrete frame and slab are complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "Walls are built and plastered." },
+        { "stage": "Electrical", "status": "done", "reason": "Wiring and wall boxes are complete." },
+        { "stage": "Plumbing", "status": "done", "reason": "Pipes are connected and capped." },
+        { "stage": "Windows", "status": "done", "reason": "A window frame with glass is installed." },
+        { "stage": "Flooring", "status": "not_started", "reason": "Bare screed floor." },
+        { "stage": "Painting", "status": "not_started", "reason": "Plaster is unpainted." },
+        { "stage": "Fixtures", "status": "not_started", "reason": "No fixtures installed." }
+      ],
+      "comparison": { "Wall crack": "worse" }
+    },
+    {
+      "file": "corridor.jpg",
+      "takenAt": "2026-12-14T10:05:00",
+      "comparison": { "Wall crack": "not_photographed", "Debris pile": "not_photographed" },
+      "findings": [
+        {
+          "title": "Hanging cables",
+          "description": "A bundle of cables hangs down from the ceiling in the middle of the corridor.",
+          "ellipse": { "cx": 0.5, "cy": 0.18, "rx": 0.1, "ry": 0.12 },
+          "uncertain": false
+        },
+        {
+          "title": "Loose tubing",
+          "description": "A length of plastic tubing lies loose along the left wall.",
+          "ellipse": { "cx": 0.22, "cy": 0.7, "rx": 0.12, "ry": 0.08 },
+          "uncertain": false
+        },
+        {
+          "title": "Debris",
+          "description": "Something that looks like a small heap of debris is in the far right corner.",
+          "ellipse": { "cx": 0.8, "cy": 0.78, "rx": 0.1, "ry": 0.08 },
+          "uncertain": true
+        }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Walls and plaster", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Corridor photo; the flat is not shown." }
+      ]
+    },
+    {
+      "file": "day3-windows-only.jpg",
+      "takenAt": "2026-12-16T10:00:00",
+      "findings": [],
+      "stages": [
+        { "stage": "Structure", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Walls and plaster", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Windows", "status": "done", "reason": "The window is installed and glazed." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Close-up of the window only." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Close-up of the window only." }
+      ]
+    },
+    {
+      "file": "broken.jpg",
+      "takenAt": "2026-12-14T10:10:00",
+      "invalidOnFirstAttempt": true,
+      "findings": [
+        {
+          "title": "Damaged door frame",
+          "description": "The door frame has a chipped corner at handle height.",
+          "ellipse": { "cx": 0.5, "cy": 0.5, "rx": 0.08, "ry": 0.12 },
+          "uncertain": false
+        }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Walls and plaster", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Close-up of a door frame." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Close-up of a door frame." }
+      ]
+    },
+    {
+      "file": "sched-2027-bedroom.jpg",
+      "takenAt": "2027-05-01T10:00:00",
+      "findings": [],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "in_progress", "reason": "Partly done." },
+        { "stage": "Electrical", "status": "not_started", "reason": "Nothing of it yet." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "sched-2028-bedroom.jpg",
+      "takenAt": "2028-07-15T10:00:00",
+      "findings": [],
+      "elements": [
+        { "type": "Socket", "system": "electrical", "count": 1, "installed": "started", "what": "empty socket box in the wall, no socket fitted", "ellipse": { "cx": 0.62, "cy": 0.55, "rx": 0.05, "ry": 0.06 } }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "Complete." },
+        { "stage": "Electrical", "status": "in_progress", "reason": "Partly done." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "sched-2028-flat2a.jpg",
+      "takenAt": "2028-07-15T11:00:00",
+      "findings": [],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "Complete." },
+        { "stage": "Electrical", "status": "in_progress", "reason": "Partly done." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "sched-next-bedroom.jpg",
+      "takenAt": "2028-08-01T10:00:00",
+      "findings": [],
+      "elements": [
+        { "type": "Socket", "system": "electrical", "count": 2, "installed": "installed", "what": "two white sockets fitted", "ellipse": { "cx": 0.6, "cy": 0.55, "rx": 0.12, "ry": 0.06 } }
+      ],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "Complete." },
+        { "stage": "Electrical", "status": "done", "reason": "Complete." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "sched-blocks-no-plaster.jpg",
+      "takenAt": "2027-05-01T10:00:00",
+      "findings": [],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "in_progress", "reason": "Block walls built; no plaster yet." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ],
+      "trades": { "masonry": "done", "plaster": "not_started", "plumbing": "not_visible", "heating": "not_visible", "ventilation": "not_visible" }
+    },
+    {
+      "file": "groups-1-bedroom-a.jpg",
+      "takenAt": "2027-05-01T10:00:00",
+      "findings": [
+        {
+          "title": "Wall crack",
+          "description": "A diagonal crack runs through the left wall, about a metre above the floor.",
+          "ellipse": { "cx": 0.3, "cy": 0.42, "rx": 0.08, "ry": 0.14 },
+          "uncertain": false
+        }
+      ],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "in_progress", "reason": "Block walls half built." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "groups-1-bedroom-b.jpg",
+      "takenAt": "2027-05-01T10:01:00",
+      "findings": [
+        {
+          "title": "Debris pile",
+          "description": "Something that looks like a heap of debris lies near the right wall.",
+          "ellipse": { "cx": 0.68, "cy": 0.82, "rx": 0.14, "ry": 0.09 },
+          "uncertain": true
+        }
+      ],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "in_progress", "reason": "Block walls half built." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "groups-1-bathroom.jpg",
+      "takenAt": "2027-05-01T10:05:00",
+      "findings": [],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "in_progress", "reason": "Block walls half built." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    },
+    {
+      "file": "groups-2-bedroom.jpg",
+      "takenAt": "2027-05-02T10:00:00",
+      "findings": [
+        {
+          "title": "Wall crack",
+          "description": "The same diagonal crack in the left wall, as long as before.",
+          "ellipse": { "cx": 0.3, "cy": 0.42, "rx": 0.08, "ry": 0.14 },
+          "uncertain": false
+        },
+        {
+          "title": "Exposed cable",
+          "description": "A loose electrical cable hangs out of an open wall box on the right wall.",
+          "ellipse": { "cx": 0.78, "cy": 0.3, "rx": 0.07, "ry": 0.1 },
+          "uncertain": false
+        }
+      ],
+      "elements": [],
+      "stages": [
+        { "stage": "Structure", "status": "done", "reason": "Complete." },
+        { "stage": "Walls and plaster", "status": "done", "reason": "The block walls are finished." },
+        { "stage": "Electrical", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Plumbing", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Windows", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Flooring", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Painting", "status": "not_visible", "reason": "Not in the picture." },
+        { "stage": "Fixtures", "status": "not_visible", "reason": "Not in the picture." }
+      ]
+    }
+  ]
+}

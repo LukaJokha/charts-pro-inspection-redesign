@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.expo
+mobile/android
+mobile/ios
+web/test-results
+web/playwright-report
+.git
+deploy/cards
+**/.env

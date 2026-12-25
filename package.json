@@ -1,0 +1,21 @@
+{
+  "name": "charts-pro-inspection",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "generate:api": "npm run generate --workspace @inspection/shared",
+    "test:shared": "npm test --workspace @inspection/shared",
+    "web:dev": "npm run dev --workspace web",
+    "web:build": "npm run build --workspace web",
+    "web:e2e": "npm run e2e --workspace web",
+    "mobile:test": "npm test --workspace mobile",
+    "postinstall": "patch-package"
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
+  }
+}

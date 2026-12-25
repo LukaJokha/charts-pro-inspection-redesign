@@ -1,0 +1,85 @@
+# DEFECTS-01: two visits of flat 2B on one day. The second one shows another place, so the defects of the first are "not
+# photographed" and stay open; the employee closes one of them on the tablet.
+# Needs the same build and API as MOB-01 (EXPO_PUBLIC_FAKE_GOPRO=1, adb reverse tcp:5080 tcp:5080).
+appId: ai.chartspro.inspection
+env:
+  API_URL: http://localhost:5080
+  PASSWORD: Inspect-2026!
+  PREFIX: DEFECTS-01
+---
+- runScript: scripts/setup-project.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow: subflows/sign-in-alice.yaml
+- scrollUntilVisible:
+    element:
+      id: "project-${output.projectName}"
+    centerElement: true
+- tapOn:
+    id: "project-${output.projectName}"
+- tapOn:
+    id: "flat-Floor 2-2B"
+- runFlow: subflows/connect-fake-gopro.yaml
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0003.JPG"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "done"
+- tapOn:
+    id: "done"
+- extendedWaitUntil:
+    visible: "Uploaded"
+    timeout: 60000
+# The report of visit 1 is approved and submitted.
+- runScript: scripts/submit-draft.js
+- back
+- tapOn:
+    id: "flat-Floor 2-2B"
+- tapOn:
+    id: "connect"
+- extendedWaitUntil:
+    visible:
+      id: "shutter"
+    timeout: 20000
+- tapOn:
+    id: "shutter"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-100GOPRO/GOPR0004.JPG"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "done"
+- tapOn:
+    id: "done"
+- extendedWaitUntil:
+    notVisible: "Waiting to upload|Uploading"
+    timeout: 60000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "draft-Floor 2-2B"
+    timeout: 20000
+- tapOn:
+    id: "draft-Floor 2-2B"
+- extendedWaitUntil:
+    visible: "Analyzed"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "close-Debris pile"
+    timeout: 60000
+- takeScreenshot: defects
+- tapOn:
+    id: "close-Debris pile"
+- extendedWaitUntil:
+    visible:
+      id: "reopen-Debris pile"
+    timeout: 10000
+- assertVisible: "Closed: fixed."
