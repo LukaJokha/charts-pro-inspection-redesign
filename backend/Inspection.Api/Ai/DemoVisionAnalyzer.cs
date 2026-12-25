@@ -40,6 +40,9 @@ public sealed class DemoVisionAnalyzer : IVisionAnalyzer
     public string Provider => "demo";
     public bool IsDemo => true;
 
+    // Scheduled demo visits have fixed dates, independent of the machine running the demo.
+    public bool IsFixture(string sha256) => _bySha.ContainsKey(sha256);
+
     public Task<AiOutput> AnalyzePhotoAsync(PhotoAnalysisInput input, CancellationToken ct)
     {
         if (!_bySha.TryGetValue(input.OriginalSha256, out var entry))

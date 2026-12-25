@@ -88,8 +88,13 @@ export class UploadQueue {
   }
 
   async load() {
+    if (this.loaded) return;
     const raw = await this.kv.get(KEY);
-    const all: QueueItem[] = raw ? JSON.parse(raw) : [];
+    const all: QueueItem[] = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(all) || all.some(i => !i || typeof i.id !== "string" || !i.id ||
+        !Object.prototype.hasOwnProperty.call(statusLabel, i.status) || typeof i.localPath !== "string")) {
+      throw new Error("Invalid saved upload queue");
+    }
     const cutoff = this.now() - KEEP_UPLOADED_MS;
     // An upload cut short by an app restart starts again; the server de-duplicates by SHA-256.
     this.items = all
@@ -161,6 +166,8 @@ export class UploadQueue {
   }
 
   private async save() {
+    // An unreadable queue is not an empty queue. Never replace it with new entries.
+    if (!this.loaded) throw new Error("Upload queue has not been loaded");
     const write = this.saveChain.then(() => this.kv.set(KEY, JSON.stringify(this.items)));
     this.saveChain = write.catch(() => undefined);
     await write;
@@ -173,6 +180,7 @@ export class UploadQueue {
 
   /** Adds a photo just downloaded from the GoPro. It stays on the phone until released with "Done". */
   async add(item: Omit<QueueItem, "status" | "attempts" | "updatedAt">) {
+    if (!this.loaded) throw new Error("Upload queue has not been loaded");
     if (this.items.some(i => i.id === item.id)) return;
     const entry: QueueItem = { ...item, status: "captured", attempts: 0, updatedAt: this.now() };
     this.items = [...this.items, entry];

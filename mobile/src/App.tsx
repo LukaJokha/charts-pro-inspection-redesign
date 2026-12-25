@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Button, Text, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,10 +18,15 @@ import { FlatHistoryScreen, ReportScreen, ReportsScreen } from "./screens/Report
 const Stack = createNativeStackNavigator<RootStack>();
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 5_000 } } });
 
+function QueueUnavailable() {
+  return <Text style={{ padding: 20 }}>Camera and uploads will be available once saved photos are loaded.</Text>;
+}
+
 export default function App() {
   const services = useMemo(createServices, []);
   const [ready, setReady] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [queueState, setQueueState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     let alive = true;
@@ -30,11 +35,6 @@ export default function App() {
       let ok = false;
       try { ok = await services.auth.load(); } catch (e) { console.error("Could not read the saved sign-in", e); }
       try { await services.controller.init(); } catch (e) { console.error("Could not read the paired camera", e); }
-      try {
-        // Photos waiting from an earlier run upload by themselves once there is a connection.
-        await services.queue.load();
-        void services.queue.start().catch(console.error);
-      } catch (e) { console.error("Could not read the upload queue", e); }
       if (alive) {
         setSignedIn(ok);
         setReady(true);
@@ -47,9 +47,27 @@ export default function App() {
     return () => {
       alive = false;
       off();
-      services.queue.stop();
     };
   }, [services]);
+
+  // Keep reports available if storage fails. Never start uploads before auth is restored.
+  useEffect(() => {
+    if (!ready || queueState !== "loading") return;
+    let active = true;
+    services.queue.load().then(() => {
+      if (active) setQueueState("ready");
+    }, (error) => {
+      console.error("Could not read the upload queue", error);
+      if (active) setQueueState("error");
+    });
+    return () => { active = false; };
+  }, [ready, queueState, services]);
+
+  useEffect(() => {
+    if (queueState !== "ready") return;
+    void services.queue.start().catch(console.error);
+    return () => services.queue.stop();
+  }, [queueState, services]);
 
   if (!ready)
     return (
@@ -62,6 +80,12 @@ export default function App() {
     <SafeAreaProvider>
       <ServicesContext.Provider value={services}>
         <QueryClientProvider client={queryClient}>
+          {signedIn && queueState === "error" && (
+            <View style={{ padding: 16, backgroundColor: "#fff3df" }}>
+              <Text accessibilityRole="alert">Could not read saved uploads. New photos are paused to protect your files.</Text>
+              <Button title="Retry loading uploads" onPress={() => setQueueState("loading")} />
+            </View>
+          )}
           <NavigationContainer>
             <StatusBar style="dark" />
             <Stack.Navigator>
@@ -73,8 +97,8 @@ export default function App() {
                   <Stack.Screen name="Project" component={ProjectScreen} options={({ route }) => ({ title: route.params.name })} />
                   <Stack.Screen name="FloorPlan" component={FloorPlanScreen} options={({ route }) => ({ title: route.params.floorName })} />
                   <Stack.Screen name="FlatRooms" component={FlatRoomsScreen} options={({ route }) => ({ title: `${route.params.floorName} / ${route.params.flatName}` })} />
-                  <Stack.Screen name="Camera" component={CameraScreen} options={{ title: "GoPro" }} />
-                  <Stack.Screen name="Uploads" component={UploadsScreen} options={{ title: "Uploads" }} />
+                  <Stack.Screen name="Camera" component={queueState === "ready" ? CameraScreen : QueueUnavailable} options={{ title: "GoPro" }} />
+                  <Stack.Screen name="Uploads" component={queueState === "ready" ? UploadsScreen : QueueUnavailable} options={{ title: "Uploads" }} />
                   <Stack.Screen name="Review" component={ReviewScreen} options={{ title: "Review" }} />
                   <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: "Submitted reports" }} />
                   <Stack.Screen name="Report" component={ReportScreen} options={{ title: "Report" }} />

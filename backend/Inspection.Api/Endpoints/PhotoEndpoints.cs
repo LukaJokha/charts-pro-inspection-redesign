@@ -1,3 +1,4 @@
+using Inspection.Api.Ai;
 using Inspection.Api.Reports;
 using Inspection.Api.Data;
 using Inspection.Api.Jobs;
@@ -125,7 +126,7 @@ public static class PhotoEndpoints
 
     private static async Task<IResult> UploadAsync(
         Guid projectId, HttpRequest request, ProjectAccess access, AppDbContext db, IPhotoStorage storage,
-        VisitAnalysis visits, ScheduleService schedule, AuditLog audit, JobSignal signal, TimeProvider time, CancellationToken ct)
+        VisitAnalysis visits, ScheduleService schedule, AuditLog audit, JobSignal signal, TimeProvider time, IVisionAnalyzer analyzer, CancellationToken ct)
     {
         // Membership first; the role is checked once we know the visit, so adding to a final report is 409 for everyone.
         var (m, err) = await access.RequireAsync(projectId, ct: ct);
@@ -182,7 +183,10 @@ public static class PhotoEndpoints
         CaptureTimeSource source;
         // A camera clock that is wrong by more than a day ahead would date the visit in the future, where it would stay
         // "the latest visit" of the flat for good: such a time is not used. Neither is one that is not a real moment.
-        if (inspected.Exif.DateTimeOriginal is { } local && ExifMoment(local, inspected.Exif.Offset ?? tz.GetUtcOffset(local)) is { } taken && taken <= now.AddDays(1))
+        // Only the exact bytes of registered demo fixtures can use future scenario dates.
+        if (inspected.Exif.DateTimeOriginal is { } local &&
+            ExifMoment(local, inspected.Exif.Offset ?? tz.GetUtcOffset(local)) is { } taken &&
+            (taken <= now.AddDays(1) || (analyzer is DemoVisionAnalyzer demo && demo.IsFixture(sha))))
         {
             capturedAt = taken;
             source = CaptureTimeSource.Exif;

@@ -35,7 +35,15 @@ public sealed class DefectRegister(AppDbContext db, AuditLog audit, TimeProvider
         var previous = pairs.Select(p => p.Previous).Concat(stillVisible).ToList();
         var defectOf = await db.Findings.AsNoTracking().Where(f => previous.Contains(f.Id) && f.DefectId != null).ToDictionaryAsync(f => f.Id, f => f.DefectId!.Value, ct);
         var defectIds = defectOf.Values.ToList();
-        var defects = await db.Defects.Where(d => defectIds.Contains(d.Id)).ToDictionaryAsync(d => d.Id, ct);
+        // LastSeenOn can also advance without a new picture. Compare with the visit
+        // that supplied the current picture, including its same-day sequence number.
+        var pictures = await (from d in db.Defects
+                              where defectIds.Contains(d.Id)
+                              join finding in db.Findings on d.LatestFindingId equals finding.Id
+                              join source in db.Visits on finding.VisitId equals source.Id
+                              select new { Defect = d, source.VisitDate, source.Number })
+            .ToDictionaryAsync(row => row.Defect.Id, ct);
+        var defects = pictures.ToDictionary(p => p.Key, p => p.Value.Defect);
 
         foreach (var f in approved)
         {
@@ -50,7 +58,10 @@ public sealed class DefectRegister(AppDbContext db, AuditLog audit, TimeProvider
                     (d.Status, d.ClosedById, d.ClosedAt, d.ClosedInVisitId, d.ClosedComment) = (DefectStatus.Open, null, null, null, null);
                 }
                 // The finding becomes the picture of the first one; the others keep their own description and are only "seen again".
-                if (k == 0) d.LatestFindingId = f.Id;
+                var picture = pictures[d.Id];
+                if (k == 0 && (visit.VisitDate > picture.VisitDate ||
+                    (visit.VisitDate == picture.VisitDate && visit.Number >= picture.Number)))
+                    d.LatestFindingId = f.Id;
                 if (visit.VisitDate > d.LastSeenOn) d.LastSeenOn = visit.VisitDate;
             }
             if (continued.Count > 0) { f.DefectId = continued[0].Id; continue; }

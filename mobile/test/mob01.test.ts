@@ -266,6 +266,40 @@ describe("capture and queue recovery", () => {
     sha256: sha256(bytes), sizeBytes: bytes.length, goProFileName: `100GOPRO/${id}.JPG`, cameraModel: "HERO13 Black", cameraSerial: "C1", downloadedAt: 0,
   });
 
+  it("protects saved photos after a read failure and resumes on retry, including network changes", async () => {
+    const p = phone(false);
+    await p.queue.start();
+    const bytes = new Uint8Array([1, 2, 3]);
+    const old = queued("old", bytes);
+    await p.files.write(old.localPath, bytes);
+    await p.queue.add(old);
+    await p.queue.release([old.id]);
+    p.queue.stop();
+    const saved = new Map(p.kv.data);
+    const q = new UploadQueue(p.kv, p.files, p.server, p.network);
+    jest.spyOn(p.kv, "get").mockRejectedValueOnce(new Error("storage unavailable"));
+    await expect(q.start()).rejects.toThrow("storage unavailable");
+    await expect(q.add(queued("new", bytes))).rejects.toThrow("not been loaded");
+    await expect(q.release([])).rejects.toThrow("not been loaded");
+    expect(p.kv.data).toEqual(saved);
+    await q.load();
+    await q.start();
+    expect(q.list().map(i => i.id)).toEqual(["old"]);
+    p.network.set(true);
+    await q.whenIdle();
+    q.stop();
+    expect(q.list()[0].status).toBe("uploaded");
+    expect(p.server.photos.size).toBe(1);
+  });
+
+  it.each(["", "{", "null", "[{}]"])("never overwrites damaged saved data %j", async raw => {
+    const p = phone(true);
+    jest.spyOn(p.kv, "get").mockResolvedValue(raw);
+    await expect(p.queue.load()).rejects.toThrow();
+    await expect(p.queue.add(queued("new", new Uint8Array([1])))).rejects.toThrow();
+    expect(p.kv.data.size).toBe(0);
+  });
+
   it("uploads a deferred photo by itself when the retry timer fires while other photos are still uploading", async () => {
     const p = phone(true);
     let calls = 0;

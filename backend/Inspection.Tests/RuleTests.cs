@@ -29,6 +29,23 @@ public sealed class RuleTests(TestHost host)
     }
 
     [Fact]
+    public async Task Future_exif_is_trusted_only_for_an_exact_demo_fixture()
+    {
+        var (_, alice, site) = await NewSiteAsync("Scenario clock");
+        const string file = "sched-2027-bedroom.jpg";
+        var fixture = await alice.UploadAsync(site.Id, Flat(site, "1A"), file);
+        Assert.Equal((new DateOnly(2027, 5, 1), CaptureTimeSource.Exif), (fixture.VisitDate, fixture.CaptureTimeSource));
+
+        // Add a JPEG comment after SOI. Same filename, pixels and EXIF, different file hash.
+        var bytes = TestHost.Fixture(file);
+        byte[] changed = [.. bytes[..2], 0xff, 0xfe, 0, 3, 65, .. bytes[2..]];
+        var response = await alice.UploadRawAsync(site.Id, Flat(site, "1B"), changed, fileName: file);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var other = (await response.Content.ReadFromJsonAsync<PhotoDto>(Api.JsonOptions))!;
+        Assert.Equal((TestHost.Day1, CaptureTimeSource.Upload), (other.VisitDate, other.CaptureTimeSource));
+    }
+
+    [Fact]
     public async Task Stage_names_match_analysis_and_report_dates_are_ordered()
     {
         var (nino, _, site) = await NewSiteAsync("Stage validation");

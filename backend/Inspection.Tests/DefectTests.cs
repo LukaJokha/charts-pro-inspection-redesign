@@ -35,6 +35,26 @@ public sealed class DefectTests(TestHost host)
     private static Task<List<DefectDto>> Defects(Api who, Guid project, Guid flat) => who.GetAsync<List<DefectDto>>($"/api/v1/projects/{project}/flats/{flat}/defects");
 
     [Fact]
+    public async Task Backdated_submission_keeps_the_newer_defect_picture_and_last_seen_date()
+    {
+        var (_, _, project, flat) = await SiteAsync("Out of order photos");
+        host.SetLocalTime(TestHost.Day3, 10);
+        var alice = await host.SignInAsync("Alice");
+        var nino = await host.SignInAsync("Nino");
+        // A comparison base exists even for the late upload from day one.
+        var (baseline, _) = await VisitAsync(alice, project, flat, "corridor.jpg");
+        await SubmitAsync(alice, project, baseline);
+        var (newer, _) = await VisitAsync(alice, project, flat, "day2-flat2b.jpg");
+        await SubmitAsync(alice, project, newer);
+        var before = (await Defects(nino, project, flat)).Single(d => d.Title == "Wall crack");
+
+        var (older, _) = await VisitAsync(alice, project, flat, "day1-flat2b.jpg");
+        await SubmitAsync(alice, project, older);
+        var after = (await Defects(nino, project, flat)).Single(d => d.Title == "Wall crack");
+        Assert.Equal((before.Id, TestHost.Day2, before.PhotoId), (after.Id, after.LastSeenOn, after.PhotoId));
+    }
+
+    [Fact]
     public async Task A_defect_nobody_photographed_on_the_second_visit_is_still_there_on_the_third()
     {
         var (nino, alice, project, flat) = await SiteAsync("Defects");
